@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Unified Business Dashboard — Production & Store IN/OUT</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="authGate" class="auth-gate">
+    <form id="loginForm" class="auth-card">
+      <h2>Sign In</h2>
+      <p class="note">Authorized ADMIN and ASSISTANT accounts only.</p>
+      <label>Email <input type="email" id="loginEmail" required autocomplete="email"></label>
+      <label>Password <input type="password" id="loginPassword" required autocomplete="current-password"></label>
+      <button type="submit" class="primary">Sign In</button>
+      <div id="authError" class="error-text"></div>
+    </form>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <strong>Business Management Dashboard</strong>
+        <span id="roleBadge" class="badge">USER</span>
+      </div>
+      <div class="module-switch">
+        <button id="switchStore" class="mod-btn active" onclick="App.switchModule('store')">Store IN/OUT Register</button>
+        <button id="switchProd" class="mod-btn" onclick="App.switchModule('prod')">Production Tracker</button>
+        <button id="switchAdmin" class="mod-btn admin-only hidden" onclick="App.switchModule('admin')">Admin & Users</button>
+      </div>
+      <div class="user-bar">
+        <span id="userEmail"></span>
+        <span id="syncStatus" class="sync-pill">Synced</span>
+        <button onclick="Auth.signOut()">Sign Out</button>
+      </div>
+    </header>
+
+    <section id="module-store" class="module active">
+      <div id="storeMount"></div>
+    </section>
+
+    <section id="module-prod" class="module">
+      <div id="prodMount"></div>
+    </section>
+
+    <section id="module-admin" class="module admin-only hidden">
+      <div class="card">
+        <h2>Assistant & User Role Management</h2>
+        <div class="bar">
+          <input id="inviteEmail" type="email" placeholder="Assistant email (must sign up or be invited in Supabase Auth)">
+          <select id="inviteRole">
+            <option value="assistant">ASSISTANT</option>
+            <option value="admin">ADMIN</option>
+          </select>
+          <button class="primary" onclick="AdminPanel.upsertProfile()">Save Role</button>
+        </div>
+        <table>
+          <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="profilesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Safe LocalStorage → Supabase Migration</h2>
+        <p class="note">Imports existing <code>psr_*</code> and <code>spr-data-v1</code> browser records into Supabase without deleting existing cloud rows.</p>
+        <button class="primary" onclick="DB.migrateLocalToSupabase()">Import Local Data to Supabase</button>
+      </div>
+
+      <div class="card">
+        <h2>Unified Activity & Audit Log</h2>
+        <table>
+          <thead><tr><th>Timestamp</th><th>User</th><th>Role</th><th>Module</th><th>Action</th><th>Record</th><th>Summary</th></tr></thead>
+          <tbody id="unifiedAuditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/store-register.js"></script>
+  <script src="js/production-tracker.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
